@@ -443,6 +443,40 @@ body{
   100%{transform:translateY(-115vh) scale(.55) rotate(14deg);opacity:0}
 }
 
+/* ============ ぱっぱっカード ============ */
+#screen-flash{justify-content:space-between}
+/* ほしは カードの まいすう ぶん ならぶ（10まいの くみも ある）ので、
+   よこはばが せまい ときは ちいさくする */
+#f-stars{gap:4px}
+#f-stars svg{width:min(22px,4.4vw);height:min(22px,4.4vw)}
+.f-card{
+  flex:0 1 auto;min-height:0;width:min(86vw,560px);
+  border:0;cursor:pointer;border-radius:28px;
+  padding:clamp(12px,3vmin,26px);
+  background:linear-gradient(170deg,#ffffff 0%,#eef6f3 100%);
+  box-shadow:0 9px 0 #a9c4bc,0 15px 26px rgba(47,74,68,.22);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:clamp(4px,1.4vh,14px);font-family:var(--font);
+  transition:transform .18s;
+}
+.f-card:focus-visible{outline:5px solid #fff;outline-offset:6px}
+/* さわって とまっている あいだは、すこし おおきくなって わかるように */
+.f-card.hold{transform:scale(1.04)}
+.f-art{flex:0 0 auto;width:min(60vw,42vh);height:min(60vw,42vh)}
+.f-art svg{width:100%;height:100%;display:block}
+.f-name{
+  flex:0 0 auto;font-size:clamp(24px,7.2vmin,52px);font-weight:900;
+  color:var(--ink);letter-spacing:.06em;line-height:1.1;
+}
+/* フラッシュなので きりかわりは みじかく。ながい アニメーションは
+   のこぞうが かさなって、えが よみとれなくなる */
+.f-card.pop .f-art,.f-card.pop .f-name{animation:flashIn .18s ease-out}
+@keyframes flashIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+.f-deck{
+  flex:0 0 auto;font-family:var(--ui);font-size:clamp(12px,3vmin,16px);font-weight:700;
+  color:var(--ink-soft);letter-spacing:.14em;
+}
+
 /* ============ 共通のオーバーレイ ============ */
 #cheer{
   position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:8;
@@ -532,6 +566,7 @@ hr{border:0;border-top:1px solid #e4ddce;margin:0;width:100%}
 }
 @media (prefers-reduced-motion:reduce){
   .piece.idle,.piece.hint,.b-cover,.b-cover.calling{animation:none}
+  .f-card.pop .f-art,.f-card.pop .f-name{animation:none}
   .piece,.piece.flying,.b-cover{transition-duration:.2s}
 }
 </style>
@@ -727,6 +762,25 @@ hr{border:0;border-top:1px solid #e4ddce;margin:0;width:100%}
         </span>
         <span class="tile-name">いろ あてっこ</span>
       </button>
+
+      <button class="tile" type="button" data-game="flash">
+        <span class="tile-art">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <rect x="8" y="26" width="50" height="62" rx="8" fill="#cfe0da" transform="rotate(-13 33 57)"/>
+            <rect x="18" y="21" width="52" height="64" rx="8" fill="#e6f0ec" transform="rotate(-6 44 53)"/>
+            <rect x="30" y="14" width="58" height="72" rx="9" fill="#ffffff" stroke="#cfdedb" stroke-width="2"/>
+            <g transform="translate(33,22) scale(0.52)">
+              <ellipse cx="19" cy="45" rx="12" ry="21" fill="#a9752f"/>
+              <ellipse cx="81" cy="45" rx="12" ry="21" fill="#a9752f"/>
+              <circle cx="50" cy="55" r="33" fill="#c68642"/>
+              <circle cx="39" cy="50" r="4.6" fill="#3b2a1a"/>
+              <circle cx="61" cy="50" r="4.6" fill="#3b2a1a"/>
+              <ellipse cx="50" cy="64" rx="7" ry="5.5" fill="#3b2a1a"/>
+            </g>
+          </svg>
+        </span>
+        <span class="tile-name">ぱっぱっカード</span>
+      </button>
     </div>
   </div>
 
@@ -843,6 +897,16 @@ hr{border:0;border-top:1px solid #e4ddce;margin:0;width:100%}
     <div id="i-grid" class="g-grid"></div>
   </div>
 
+  <!-- ぱっぱっカード（フラッシュ・みるだけ） -->
+  <div id="screen-flash" class="screen" hidden>
+    <div id="f-stars" class="g-stars" aria-label="すすみぐあい"></div>
+    <button id="f-card" class="f-card" type="button" aria-label="カード">
+      <span id="f-art" class="f-art"></span>
+      <span id="f-name" class="f-name"></span>
+    </button>
+    <div id="f-deck" class="f-deck"></div>
+  </div>
+
   <div id="cheer" aria-live="polite"></div>
   <canvas id="confetti"></canvas>
 
@@ -891,6 +955,7 @@ hr{border:0;border-top:1px solid #e4ddce;margin:0;width:100%}
         <div class="stat"><b id="statCar">0</b><span>くるま</span></div>
         <div class="stat"><b id="statKuruma">0</b><span>どのくるま</span></div>
         <div class="stat"><b id="statIro">0</b><span>いろ</span></div>
+        <div class="stat"><b id="statFlash">0</b><span>カード</span></div>
       </div>
       <p class="note" style="margin-top:-8px">きょう できた かいすう</p>
       <button id="reset" type="button">きろくを けす</button>
@@ -933,6 +998,7 @@ hr{border:0;border-top:1px solid #e4ddce;margin:0;width:100%}
 <script src="game-kazoe.js"></script>
 <script src="game-car.js"></script>
 <script src="game-iro.js"></script>
+<script src="game-flash.js"></script>
 <script>
 (function(){
   "use strict";

@@ -7,7 +7,7 @@ var KP = (function(){
 /* ===== せってい（この端末の中だけに保存。外へは何も送らない） ===== */
 var S = { sound:true, speak:true, pieces:3, level:1 };
 var today = new Date().toISOString().slice(0,10);
-var record = { date:today, katachi:0, baa:0, doreka:0, pachin:0, hakobu:0, katazuke:0, kazoe:0, car:0, kuruma:0, iro:0 };
+var record = { date:today, katachi:0, baa:0, doreka:0, pachin:0, hakobu:0, katazuke:0, kazoe:0, car:0, kuruma:0, iro:0, flash:0 };
 
 try{
   var rawS = localStorage.getItem("kp.settings");
@@ -34,6 +34,7 @@ try{
       record.car = r.car || 0;
       record.kuruma = r.kuruma || 0;
       record.iro = r.iro || 0;
+      record.flash = r.flash || 0;
     }
   }
 }catch(e){}
@@ -276,10 +277,16 @@ function syncPanel(){
   document.getElementById("statCar").textContent = String(record.car || 0);
   document.getElementById("statKuruma").textContent = String(record.kuruma || 0);
   document.getElementById("statIro").textContent = String(record.iro || 0);
+  document.getElementById("statFlash").textContent = String(record.flash || 0);
   /* それぞれの あそび だけの設定なので、ほかの画面では 隠す */
   document.getElementById("row-pieces").hidden = (current !== "katachi" && current !== "hakobu");
-  document.getElementById("row-level").hidden = (current !== "doreka" && current !== "kuruma" && current !== "iro");
-  document.getElementById("lv-hint").textContent = "えが " + (S.level + 1) + "まい ならびます";
+  /* レベルが なにを 変えるかは あそびごとに ちがう（枚数・色数・はやさ）。
+     説明文は それぞれの あそびが levelHint() で もつ。
+     ここに あそび名を ならべると、足すたびに 書き足す ことになる */
+  var mod = current ? games[current] : null;
+  var hint = (mod && mod.levelHint) ? mod.levelHint(S.level) : "";
+  document.getElementById("row-level").hidden = !hint;
+  document.getElementById("lv-hint").textContent = hint;
   homeBtn.hidden = (current === null);
 }
 
@@ -357,6 +364,7 @@ function boot(){
     record.car = 0;
     record.kuruma = 0;
     record.iro = 0;
+    record.flash = 0;
     save(); syncPanel();
   });
   homeBtn.addEventListener("click", function(){

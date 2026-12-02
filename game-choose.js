@@ -167,6 +167,10 @@ function makeChooser(cfg){
       streak = 0;
       drawStars();
       newRound();
+    },
+    /* おうちのかたメニューの レベル欄に だす せつめい */
+    levelHint: function(lv){
+      return "えが " + (lv + 1) + "まい ならびます";
     }
   };
 }

@@ -215,6 +215,11 @@ KP.register("iro", {
     streak = 0;
     drawStars();
     newRound();
+  },
+  /* おうちのかたメニューの レベル欄に だす せつめい。
+     この あそびは かずだけでなく いろの かずも ふえる */
+  levelHint: function(lv){
+    return "いろ " + (lv * 4) + "しょくから " + (lv + 1) + "まい";
   }
 });
 })();
